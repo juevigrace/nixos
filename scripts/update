@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Update every flake input (stable, unstable, home-manager) to its latest
-# revision and rewrite flake.lock. Then rebuild with ./scripts/rebuild.
+# Update every flake input (nixpkgs, home-manager, and the pinned app
+# sources/release metadata) to its latest revision and rewrite flake.lock.
+# Then rebuild with ./scripts/rebuild.
 
 cd "$(dirname "$0")/.."
 exec nix flake update

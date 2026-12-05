@@ -1,6 +1,21 @@
-{lib, osConfig, pkgs, ...}: let
+{lib, osConfig, pkgs, inputs, ...}: let
   pname = "pokebonk";
-  version = "1.4.0";
+
+  # Upstream publishes this metadata file next to every release. The flake
+  # input is refreshed by `nix flake update`, so the version, URL and hash
+  # below always describe the current release.
+  release = builtins.readFile inputs.pokebonk-release;
+  releaseLines = lib.splitString "\n" release;
+  releaseField = prefix:
+    lib.trim (
+      lib.removePrefix prefix (
+        lib.last (lib.filter (line: lib.hasPrefix prefix line) releaseLines)
+      )
+    );
+
+  version = releaseField "version:";
+  appimage = releaseField "path:";
+  sha512 = releaseField "sha512:";
 
   # On the hybrid laptop, force Chromium onto the NVIDIA GPU via XWayland.
   # `nvidia-offload` alone is not enough: Electron's native Wayland backend
@@ -21,8 +36,8 @@
   # an Electron shell around https://pokebonk.com, so the game content itself
   # stays up to date over the web.
   src = pkgs.fetchurl {
-    url = "https://github.com/CharcherGit/pokebonk-app/releases/download/v${version}/PokeBonk-${version}-linux-x86_64.AppImage";
-    hash = "sha256-LYXgl79p5k9FWzkgrdt1IlLlrGZsnWfgp5bRMhaevO0=";
+    url = "https://github.com/CharcherGit/pokebonk-app/releases/download/v${version}/${appimage}";
+    hash = "sha512-${sha512}";
   };
 
   # wrapType2 unpacks the AppImage and runs it in an FHS environment with the

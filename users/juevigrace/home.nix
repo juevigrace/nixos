@@ -41,6 +41,7 @@
     ../../programs/video-editing.nix
 
     # Gaming
+    ../../programs/epic-games-launcher.nix
     ../../programs/heroic.nix
     ../../programs/mangohud.nix
     ../../programs/modrinth.nix

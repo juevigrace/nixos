@@ -47,6 +47,22 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Official Epic Games Launcher .deb. This URL always redirects to the
+    # current build, so `nix flake update` keeps it current.
+    epic-games-launcher = {
+      type = "file";
+      url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb";
+      flake = false;
+    };
+
+    # Latest PokéBonk release metadata. The AppImage URL and hash are read
+    # from this file at evaluation time, so no update script is needed.
+    pokebonk-release = {
+      type = "file";
+      url = "https://github.com/CharcherGit/pokebonk-app/releases/latest/download/latest-linux.yml";
+      flake = false;
+    };
   };
 
   outputs = {

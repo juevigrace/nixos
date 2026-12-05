@@ -68,6 +68,18 @@
         "type": "github"
       }
     },
+    "epic-games-launcher": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-Zq69qOTtfgj9WPKEGIZM4JFxI1hRZjG0EjP4Q5Rh/ds=",
+        "type": "file",
+        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -238,12 +250,26 @@
         "type": "github"
       }
     },
+    "pokebonk-release": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-MN0RlIYo2XsPfXXNWQ2KLJimwWxUWdFaMlQa40Vjn8I=",
+        "type": "file",
+        "url": "https://github.com/CharcherGit/pokebonk-app/releases/latest/download/latest-linux.yml"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/CharcherGit/pokebonk-app/releases/latest/download/latest-linux.yml"
+      }
+    },
     "root": {
       "inputs": {
+        "epic-games-launcher": "epic-games-launcher",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "pokebonk-release": "pokebonk-release",
         "skwd-wall": "skwd-wall",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
