@@ -1,6 +1,13 @@
 {
   description = "Shared NixOS config for tear (desktop) and laila (laptop)";
 
+  # CachyOS EAC packages are prebuilt; this cache avoids compiling the
+  # matching NVIDIA userspace and kernel packages locally.
+  nixConfig = {
+    extra-substituters = ["https://cache.lantian.pub/lantian"];
+    extra-trusted-public-keys = ["lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="];
+  };
+
   inputs = {
     # Latest stable release.
     #
@@ -62,6 +69,12 @@
       type = "file";
       url = "https://github.com/CharcherGit/pokebonk-app/releases/latest/download/latest-linux.yml";
       flake = false;
+    };
+
+    # CachyOS-signed EAC kernel and bootloader packages. This flake refreshes
+    # its prebuilt packages daily, so `nix flake update` keeps EAC current.
+    cachyos = {
+      url = "github:xddxdd/nix-cachyos-kernel";
     };
   };
 

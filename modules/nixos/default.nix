@@ -12,10 +12,15 @@
     inputs.nix-index-database.nixosModules.default
 
     ./boot.nix
+    ./cachyos-eac.nix
     ./filesystems.nix
+    ./firmware.nix
     ./nix-ld.nix
     ./desktop/fonts/fonts.nix
   ];
+
+  # CachyOS EAC kernel specialisation, shared by tear and laila.
+  cachyos-eac.enable = true;
 
   # System-wide packages. These are available to every user and to services.
   #
