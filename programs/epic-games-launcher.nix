@@ -50,6 +50,10 @@
         EGL_DISABLE_SELF_UPDATE = "1";
         # The runtime provides 64-bit libraries, which is all WoW64 needs.
         PROTON_USE_WOW64 = "1";
+        # Reduce VKD3D/DXVK pressure on the RTX 2050; the same combination is
+        # used by the known-good RTX 3050 EAC setup.
+        VKD3D_CONFIG = "single_queue";
+        DXVK_CONFIG = "dxvk.enableNvRawAccessChains=False";
       }
       // nvidiaEnv;
 
