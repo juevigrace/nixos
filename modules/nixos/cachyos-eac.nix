@@ -14,6 +14,18 @@
   signedBoot = cachy.systemd-boot-cachyos-signed;
   ca = cachy.cachyos-eac-signing-key;
 
+  # The EAC kernel package set carries the matching CachyOS-signed NVIDIA
+  # module and userspace. Keep them paired; the normal nixpkgs module is built
+  # for the normal kernel and is not signed by CachyOS.
+  nvidiaDriver =
+    if config.hardware.nvidia.open
+    then eac.nvidiaPackages.stable
+    else eac.nvidiaPackages.legacy_580;
+  nvidiaModule =
+    if config.hardware.nvidia.open
+    then nvidiaDriver.open
+    else nvidiaDriver.mod;
+
   esp = "/boot";
 
   # Copy the specialisation's kernel/initrd to the ESP and write the
@@ -132,9 +144,13 @@ in {
     specialisation.eac.configuration = {
       boot.kernelPackages = lib.mkForce eac;
       boot.kernelPatches = lib.mkForce [];
-      # Only signed modules may load in this boot. Unsigned out-of-tree
-      # modules (v4l2loopback, DKMS drivers, ...) are intentionally absent.
-      boot.extraModulePackages = lib.mkForce [];
+      # Keep the CachyOS-signed NVIDIA module. Other out-of-tree modules are
+      # still absent; module.sig_enforce=1 rejects anything unsigned.
+      boot.extraModulePackages = lib.mkForce (
+        lib.optional config.hardware.nvidia.enabled nvidiaModule
+      );
+      # Keep userspace and kernel module on the same CachyOS pair.
+      hardware.nvidia.package = lib.mkForce nvidiaDriver;
       security.lsm = lib.mkForce ["landlock" "lockdown" "yama" "integrity" "bpf"];
       boot.kernelParams = [
         "lockdown=integrity"

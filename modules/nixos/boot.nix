@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
   # Track the latest upstream stable kernel. The stable package set currently
   # ships NVIDIA 595.71.05, whose kernel modules do not compile against Linux
   # 7.3; unstable carries the matching 595.104.02 driver. Using the unstable
@@ -13,6 +13,9 @@
     efiSupport = true;
     maxGenerations = 10;
     enableEditor = false;
+    # Sign Limine with the local sbctl key. Requires `sbctl create-keys` to
+    # have been run on the host before its next bootloader install.
+    secureBoot.enable = lib.mkDefault true;
   };
 
   boot.loader.efi.canTouchEfiVariables = true;
