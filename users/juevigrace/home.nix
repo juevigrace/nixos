@@ -42,7 +42,6 @@
 
     # Gaming
     ../../programs/epic-games-launcher.nix
-    ../../programs/fortnite.nix
     ../../programs/heroic.nix
     ../../programs/mangohud.nix
     ../../programs/modrinth.nix
