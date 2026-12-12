@@ -57,6 +57,10 @@
         EGL_DISABLE_SELF_UPDATE = "1";
         # The runtime provides 64-bit libraries, which is all WoW64 needs.
         PROTON_USE_WOW64 = "1";
+        # Let OBS's vkcapture layer see games launched through the launcher.
+        # The layer is enabled by this variable and inherited by Proton and
+        # the game; restart the launcher for a change to take effect.
+        OBS_VKCAPTURE = "1";
       }
       // nvidiaEnv;
 

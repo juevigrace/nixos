@@ -76,7 +76,21 @@
   ];
 
   nix = {
-    settings.experimental-features = ["nix-command" "flakes"];
+    settings = {
+      experimental-features = ["nix-command" "flakes"];
+
+      # Allow the normal user to apply the flake's nixConfig (the Lantian
+      # cache) without "you are not a trusted user" warnings. `root` is
+      # already included by the NixOS module. Adding a user here is
+      # effectively root-equivalent for the Nix daemon, which is fine for
+      # this personal machine.
+      trusted-users = ["juevigrace"];
+
+      # Keep the CachyOS cache available system-wide, even when a command is
+      # run without --accept-flake-config.
+      extra-substituters = ["https://cache.lantian.pub/lantian"];
+      extra-trusted-public-keys = ["lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="];
+    };
 
     # Channels are not used; the flake inputs are the source of truth.
     channel.enable = false;
