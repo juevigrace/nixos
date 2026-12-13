@@ -73,6 +73,15 @@ window-rule {
     draw-border-with-background false
 }
 
+// Steam draws friend notifications as its own floating X11 toasts instead of
+// going through mako, so niri would otherwise place them in the screen centre.
+// Pin them to the bottom-right corner.
+window-rule {
+    match app-id="steam" title=r#"^notificationtoasts_\d+_desktop$"#
+    open-focused false
+    default-floating-position x=0 y=0 relative-to="bottom-right"
+}
+
 // skwd-wall restores the last wallpaper; its daemon is started by systemd.
 spawn-at-startup "mako"
 

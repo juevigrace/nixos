@@ -12,8 +12,9 @@
 
   networking.hostName = "tear";
 
-  # Dedicated 1 TB SATA SSD: the first 300 GiB are reserved for Windows,
-  # the remaining partition is Btrfs storage.
+  # Dedicated 1 TB SATA SSD: Windows was removed and the freed space is
+  # part of the same Btrfs filesystem as the original storage partition
+  # (devices /dev/sda1 and /dev/sda5).
   fileSystems."/mnt/storage" = {
     device = "/dev/disk/by-uuid/8c392497-addf-46e4-bb11-7588b7ca4ce1";
     fsType = "btrfs";
