@@ -10,10 +10,17 @@ Host github.com
   IdentitiesOnly yes
 
 Host laila
-  HostName 192.168.1.196
   User juevigrace
   IdentityFile ~/.ssh/lan
   IdentitiesOnly yes
+
+# Prefer Ethernet when laila answers there.
+Match originalhost laila exec "ping -c1 -W1 192.168.1.74 >/dev/null 2>&1"
+  HostName 192.168.1.74
+
+# Otherwise fall back to Wi-Fi.
+Match originalhost laila
+  HostName 192.168.1.196
 
 Host tear
   # Wired. Wi-Fi is 192.168.1.174; change this line if you use Wi-Fi.
