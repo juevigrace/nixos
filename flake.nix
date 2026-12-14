@@ -55,12 +55,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Official Epic Games Launcher .deb. This URL always redirects to the
-    # current build, so `nix flake update` keeps it current.
+    # Official native Linux Epic Games Launcher, packaged from Epic's .deb
+    # with a multi-arch FHS runtime and updated daily. Follows our unstable
+    # nixpkgs, which is the revision this flake currently tests against.
     epic-games-launcher = {
-      type = "file";
-      url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb";
-      flake = false;
+      url = "github:Hy4ri/epic-games-launcher-flake";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # Latest PokéBonk release metadata. The AppImage URL and hash are read

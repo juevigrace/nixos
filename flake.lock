@@ -89,15 +89,23 @@
       }
     },
     "epic-games-launcher": {
-      "flake": false,
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
       "locked": {
-        "narHash": "sha256-iM2QIs9ShAOdkCRKQiZoUjOxbUgoBzDsru/0Hq1l5vA=",
-        "type": "file",
-        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb"
+        "lastModified": 1797064580,
+        "narHash": "sha256-7BTIvCtsJONtBvY2YUvV7U9ZhBgGOYhH/Z3tZ3fve/w=",
+        "owner": "Hy4ri",
+        "repo": "epic-games-launcher-flake",
+        "rev": "359022ea71c0713ce3afe6be3e124808716a5a8a",
+        "type": "github"
       },
       "original": {
-        "type": "file",
-        "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb"
+        "owner": "Hy4ri",
+        "repo": "epic-games-launcher-flake",
+        "type": "github"
       }
     },
     "firefox-gnome-theme": {
