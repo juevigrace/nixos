@@ -45,7 +45,7 @@
             "bitrate": 128
           },
           "audio_encoder": "ffmpeg_aac",
-          "stream_server": "",
+          "stream_server": "rtmp://live.restream.io/live",
           "stream_key": "",
           "audio_track": 0
         }

@@ -29,19 +29,6 @@
           "audio_encoder": "ffmpeg_aac",
           "stream_key": "",
           "audio_track": 1
-        },
-        {
-          "name": "TikTok",
-          "stream_server": "",
-          "stream_key": "",
-          "advanced": false,
-          "expanded": false,
-          "scale_type": 3,
-          "audio_encoder_settings": {
-            "bitrate": 128
-          },
-          "audio_encoder": "ffmpeg_aac",
-          "audio_track": 0
         }
       ],
       "video_encoder_description0": "1920x1080 60fps 6000Kbps",

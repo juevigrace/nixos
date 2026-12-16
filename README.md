@@ -157,7 +157,8 @@ before rebuilding.
 ### OBS and streaming
 
 OBS is configured with Aitum Multistream and Aitum Vertical Canvas for
-horizontal Twitch/Kick/YouTube/TikTok output plus a 1080x1920 vertical canvas.
+horizontal Twitch/Kick/YouTube output plus a 1080x1920 vertical canvas with
+YouTube and Restream/TikTok destinations.
 The starting profile, scene collection, audio sources, and destination entries
 are seeded on first launch; stream keys stay local and must be entered in the
 OBS UI. See `programs/obs-studio/README.md` for the

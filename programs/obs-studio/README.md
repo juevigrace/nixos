@@ -57,8 +57,8 @@ The mix is split so music can be heard everywhere except YouTube:
 | Music (Zen) | yes | no |
 | Desktop Audio | muted | muted |
 
-Track 1 is used by the main Twitch output, Aitum **Kick**, Aitum **TikTok**,
-and vertical **TikTok**. Track 2 is used by Aitum **YouTube** and vertical
+Track 1 is used by the main Twitch output, Aitum **Kick**, and vertical
+**TikTok** (Restream). Track 2 is used by Aitum **YouTube** and vertical
 **YouTube**. That keeps the music off both YouTube outputs while sending it to
 the other destinations.
 
@@ -109,25 +109,23 @@ The main OBS output is configured for Twitch. This is the video encoder that
 Aitum reuses for the other horizontal outputs, so start the main OBS stream
 first.
 The main Twitch output uses audio Track 1. The Aitum **YouTube** entry is
-configured for Track 2, so music is not sent to YouTube; **Kick** and
-**TikTok** use Track 1. Change these in the Aitum output settings if your
-routing changes.
+configured for Track 2, so music is not sent to YouTube; **Kick** uses Track 1.
+Change these in the Aitum output settings if your routing changes.
 
 1. Open **Settings -> Stream**, paste the Twitch stream key, and apply.
-2. Open the **Aitum Multistream** dock and paste the keys for **Kick**,
-   **YouTube**, and **TikTok**.
-3. Start OBS streaming (Twitch), then start the Kick, YouTube, and TikTok
-   buttons in the Aitum dock.
+2. Open the **Aitum Multistream** dock and paste the keys for **Kick** and
+   **YouTube**.
+3. Start OBS streaming (Twitch), then start the Kick and YouTube buttons in the
+   Aitum dock.
+
+TikTok is intentionally not a horizontal destination: it receives only the
+vertical canvas as portrait video through Restream (see Vertical layout).
 
 The Aitum entries are intentionally seeded with empty keys. Never commit a
 stream key to this repository. OBS stores them in:
 
 - `~/.config/obs-studio/basic/profiles/Streaming/service.json`
 - `~/.config/obs-studio/plugin_config/aitum-multistream/config.json`
-
-TikTok's horizontal ingest URL is account-specific, so its Aitum entry starts
-with an empty server URL. Copy the URL and key from TikTok LIVE Center into the
-Aitum entry.
 
 ## Vertical layout
 
@@ -145,10 +143,19 @@ you into the Game scene. Approve the PipeWire dialog once for **Display
 Capture**; Game Capture is a separate source.
 
 The vertical canvas is seeded with **YouTube** and **TikTok** destinations.
-Enter the stream keys in the vertical canvas settings; TikTok's server URL is
-account-specific, and the YouTube URL is pre-filled. Add more vertical
-destinations from the Aitum Vertical settings if needed. The vertical settings
-are stored in:
+Enter the stream keys in the vertical canvas settings; the YouTube URL is
+pre-filled, and TikTok is configured for Restream at
+`rtmp://live.restream.io/live`. Paste the Restream stream key for the stream
+setup where TikTok is enabled with **Stream orientation** set to **Portrait**.
+Set the orientation before going live; Restream locks it while live.
+
+Do not also send the horizontal canvas to the same Restream key. Restream
+accepts one publisher per stream key, and the second connection is closed with
+error `-3`. Restream's stream page may still label the single incoming track as
+Landscape even when it is the 1080x1920 portrait video; the Portrait tab only
+appears when using Enhanced Broadcasting with separate landscape and portrait
+tracks. Add more vertical destinations from the Aitum Vertical settings if
+needed. The vertical settings are stored in:
 
 - `~/.config/obs-studio/plugin_config/vertical-canvas/config.json`
 
@@ -161,8 +168,8 @@ uses Track 1 (with music), matching the horizontal routing.
 The seeded profile also enables Twitch Enhanced Broadcasting with the Aitum
 Vertical canvas as its additional canvas. That sends the vertical canvas to
 Twitch as an extra track on the main Twitch stream, separately from the Aitum
-Vertical Kick/YouTube/TikTok outputs. Disable it in **Settings -> Stream** if
-you do not want OBS to send the vertical canvas to Twitch.
+vertical YouTube/TikTok outputs. Disable it in **Settings -> Stream** if you do
+not want OBS to send the vertical canvas to Twitch.
 
 Do not send the horizontal and vertical feeds to the same platform/account at
 the same time. Most platforms allow only one live ingest per channel; use the
@@ -172,8 +179,8 @@ stream.
 ## Bandwidth and encoding
 
 The seeded horizontal output is 1920x1080 at 60 fps, 6000 kbps video and
-160 kbps audio. Aitum sends one encoded video stream to three additional
-destinations, so four horizontal destinations use roughly 24 Mbps upload.
+160 kbps audio. Aitum sends one encoded video stream to two additional
+destinations, so three horizontal destinations use roughly 18 Mbps upload.
 The vertical canvas uses its own 6000 kbps encode and sends one copy to each
 enabled vertical destination, so the default two destinations add roughly
 12 Mbps.
