@@ -6,8 +6,10 @@ multistreaming and a vertical layout:
 - Aitum Multistream for additional horizontal destinations
 - Aitum Vertical Canvas for the 1080x1920 canvas
 - PipeWire screen/audio capture
-- Vulkan/OpenGL game capture in a separate **Game** scene
-- PipeWire application audio capture for game, Discord, and music
+- Vulkan/OpenGL game capture in separate **Fortnite**, **CS2**, and
+  **Minecraft** scenes
+- PipeWire application audio capture for each game, Discord, and music
+- Vertical callouts for the CS2 kill feed and Fortnite inventory
 - Source Record (for optional per-source recordings)
 
 The Home Manager activation seeds a `Streaming` profile and scene collection
@@ -22,28 +24,59 @@ overwrite changes made in the OBS UI.
    PipeWire screen-capture dialog the first time. The **Display Capture**
    source feeds both the horizontal and vertical Main scenes and will remember
    the selected monitor after that.
-3. Switch to the new **Game** scene. It contains a **Game Capture** source and
-   the same **Phone Camera** source as **Main**, hidden. On Linux, Game Capture
-   uses `obs-vkcapture`; the game must be started with the capture layer
-   enabled. For CS2 in Steam, open **Steam -> Library -> Counter-Strike 2 ->
-   Properties -> General -> Launch Options** and enter:
+3. Switch to the **Fortnite**, **CS2**, or **Minecraft** scene. Each has its
+   own game capture and Game Audio source, the matching hidden **Phone
+   Camera**, **Discord Audio**, and **Music (Zen)**. On Linux, game capture
+   uses `obs-vkcapture`; the game must be started with capture enabled:
+   - **CS2:** open **Steam -> Library -> Counter-Strike 2 -> Properties ->
+     General -> Launch Options** and enter:
 
-   ```text
-   env OBS_VKCAPTURE=1 %command%
-   ```
+     ```text
+     env OBS_VKCAPTURE=1 %command%
+     ```
 
-   Then fully restart CS2. This is per game; repeat for any other game you want
-   to capture. For OpenGL games, use `obs-gamecapture %command%` instead. For
-   non-Steam launchers (Heroic, Lutris, standalone), set `OBS_VKCAPTURE=1` in
-   the game's environment or launch it through `obs-gamecapture`.
+     The capture source is set to the executable `cs2`.
+   - **Fortnite:** the capture source is set to `GameThread`, matching the
+     existing setup; start it with capture enabled the same way as before.
+   - **Minecraft:** Modrinth's sandboxed environment does not see the profile
+     Vulkan layer directory, and OpenGL needs a preload. In the Modrinth
+     instance settings, under the Java/memory section's environment variables,
+     use the set for the renderer selected in Minecraft:
+
+     **Vulkan renderer (26.3 option):**
+
+     | Variable | Value |
+     |---|---|
+     | `OBS_VKCAPTURE` | `1` |
+     | `VK_ADD_IMPLICIT_LAYER_PATH` | `/etc/profiles/per-user/juevigrace/share/vulkan/implicit_layer.d` |
+
+     **OpenGL renderer:**
+
+     | Variable | Value |
+     |---|---|
+     | `OBS_VKCAPTURE` | `1` |
+     | `LD_PRELOAD` | `/etc/profiles/per-user/juevigrace/lib/obs_glcapture/libobs_glcapture.so` |
+
+     Use only the matching set (`LD_PRELOAD` is not needed for Vulkan, and
+     `VK_ADD_IMPLICIT_LAYER_PATH` is not needed for OpenGL). Leave the
+     launch-hook wrapper empty. Modrinth passes these variables only to the
+     Minecraft process it spawns, so Modrinth itself is not captured. Start OBS
+     first and restart Minecraft after saving. The capture source is set to
+     `java`; the audio source also matches `java`.
+
+   Fully restart the game after changing how it is launched. For other Vulkan
+   games, use `env OBS_VKCAPTURE=1 %command%`; for other OpenGL games, use
+   `obs-gamecapture %command%`. If the source properties show a different
+   executable name, select it in the Game Capture source.
 4. In the **Aitum Vertical** dock, confirm the scene list contains
-   **Starting Soon (Vertical)**, **Main (Vertical)**, **Game (Vertical)**,
-   **BRB (Vertical)**, and **Ending (Vertical)**. Switching the main scene
-   should switch the vertical scene through the linked-scene button.
+   **Starting Soon (Vertical)**, **Main (Vertical)**, **Fortnite (Vertical)**,
+   **CS2 (Vertical)**, **Minecraft (Vertical)**, **BRB (Vertical)**, and
+   **Ending (Vertical)**. Switching the main scene should switch the vertical
+   scene through the linked-scene button.
 5. Check **Audio Mixer**: **Desktop Audio** is muted by design. **Microphone**
-   uses the default input; **Game Audio**, **Discord Audio**, and
-   **Music (Zen)** are PipeWire application captures. Change their target apps
-   in the source properties if needed.
+   uses the default input; each game's Game Audio source, **Discord Audio**,
+   and **Music (Zen)** are PipeWire application captures. Change their target
+   apps in the source properties if needed.
 
 ## Audio routing
 
@@ -52,7 +85,9 @@ The mix is split so music can be heard everywhere except YouTube:
 | Source | Track 1 | Track 2 |
 |---|---|---|
 | Microphone | yes | yes |
-| Game Audio (`cs2`) | yes | yes |
+| Fortnite Game Audio (`Unreal Engine`) | yes | yes |
+| CS2 Game Audio (`cs2`) | yes | yes |
+| Minecraft Game Audio (`java`) | yes | yes |
 | Discord Audio | yes | yes |
 | Music (Zen) | yes | no |
 | Desktop Audio | muted | muted |
@@ -62,19 +97,23 @@ Track 1 is used by the main Twitch output, Aitum **Kick**, and vertical
 **YouTube**. That keeps the music off both YouTube outputs while sending it to
 the other destinations.
 
-The three extra audio sources are OBS **Application Audio Capture (PipeWire)**
+The extra audio sources are OBS **Application Audio Capture (PipeWire)**
 sources:
 
-- **Game Audio** matches the `cs2` application and is only present in the
-  **Game** scene.
+- **Fortnite Game Audio** matches `Unreal Engine` and is only present in the
+  **Fortnite** scene.
+- **CS2 Game Audio** matches `cs2` and is only present in the **CS2** scene.
+- **Minecraft Game Audio** matches `java` and is only present in the
+  **Minecraft** scene. Modrinth's Minecraft process reports `java` to
+  PipeWire; if another Java process also plays audio, it would match too.
 - **Discord Audio** matches Discord and is present in every horizontal scene.
 - **Music (Zen)** matches Zen Browser (`zen-beta`) and is present in every
   horizontal scene. It captures the whole browser's audio, so use it for
   YouTube Music and keep other audio out of Zen if you do not want it streamed.
 
 Game audio is deliberately not captured in **Main**, matching the Windows
-setup where only the game scene has game audio. If you want game audio in
-**Main** too, add the **Game Audio** source to that scene.
+setup where only the game scenes have game audio. If you want game audio in
+**Main** too, add the relevant game audio source to that scene.
 
 ## Voice filters
 
@@ -129,18 +168,45 @@ stream key to this repository. OBS stores them in:
 
 ## Vertical layout
 
-The **Aitum Vertical** dock runs a separate `1080x1920` canvas with five
+The **Aitum Vertical** dock runs a separate `1080x1920` canvas with seven
 seeded scenes: **Starting Soon (Vertical)**, **Main (Vertical)**,
-**Game (Vertical)**, **BRB (Vertical)**, and **Ending (Vertical)**. Each
-horizontal scene is linked to its vertical counterpart, so switching the main
-scene also switches the vertical scene. The links can be changed with the chain
-button in the vertical dock.
+**Fortnite (Vertical)**, **CS2 (Vertical)**, **Minecraft (Vertical)**,
+**BRB (Vertical)**, and **Ending (Vertical)**. Each horizontal scene is linked
+to its vertical counterpart, so switching the main scene also switches the
+vertical scene. The links can be changed with the chain button in the vertical
+dock.
 
 **Main (Vertical)** reuses the horizontal **Display Capture** source and
-scales it to cover the vertical canvas, cropping the sides. **Game (Vertical)**
-does the same with the **Game Capture** source, so the vertical output follows
-you into the Game scene. Approve the PipeWire dialog once for **Display
-Capture**; Game Capture is a separate source.
+scales it to cover the vertical canvas, cropping the sides. Each game's
+vertical scene uses that game's own Game Capture source, arranged like the
+previous Game vertical layout: the capture fills the lower 1080x1335 game
+area, while the top 585 px is left free for the hidden **Phone Camera**.
+Approve the PipeWire dialog once for **Display Capture**; each game capture is
+a separate source.
+
+### Vertical game callouts
+
+**CS2 (Vertical)** and **Fortnite (Vertical)** contain a second scene item
+using the same Game Capture source, cropped to a HUD region and placed on top
+inside the game area with 24 px margins. In OBS the two items have the same
+name because they share a source; the later (top) item in the scene list is
+the cropped callout.
+
+- **CS2 (Vertical) — kill feed:** crops the source to x `1380..1920`,
+  y `0..300` (540x300, the top-right of the 1080p game) and displays it at
+  450x250 in the top-right corner of the game area, at `(606, 609)`. This
+  keeps the kill feed visible even though the vertical crop cuts off the right
+  side of the game.
+- **Fortnite (Vertical) — inventory:** crops the source to x `1320..1920`,
+  y `900..1080` (600x180, the bottom-right of the 1080p game) and displays it
+  at 480x144 in the bottom-left corner of the game area, at `(24, 1752)`.
+  This keeps the inventory/HUD visible even though the vertical crop cuts off
+  the right side of the game.
+- **Minecraft (Vertical)** has no extra callout.
+
+The callout crops assume a 1920x1080 game capture and default HUD layout. If
+the resolution or HUD changes, adjust the crop and position of the second
+Game Capture item in OBS.
 
 The vertical canvas is seeded with **YouTube** and **TikTok** destinations.
 Enter the stream keys in the vertical canvas settings; the YouTube URL is
