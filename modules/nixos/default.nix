@@ -15,6 +15,7 @@
     ./cachyos-eac.nix
     ./filesystems.nix
     ./firmware.nix
+    ./maintenance.nix
     ./nix-ld.nix
     ./desktop/fonts/fonts.nix
   ];
