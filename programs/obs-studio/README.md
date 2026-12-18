@@ -9,7 +9,8 @@ multistreaming and a vertical layout:
 - Vulkan/OpenGL game capture in separate **Fortnite**, **CS2**, and
   **Minecraft** scenes
 - PipeWire application audio capture for each game, Discord, and music
-- Vertical callouts for the CS2 kill feed and Fortnite inventory
+- Vertical callouts for the CS2 kill feed and Fortnite minimap, health, and
+  weapons/materials HUD
 - Source Record (for optional per-source recordings)
 
 The Home Manager activation seeds a `Streaming` profile and scene collection
@@ -186,27 +187,40 @@ a separate source.
 
 ### Vertical game callouts
 
-**CS2 (Vertical)** and **Fortnite (Vertical)** contain a second scene item
-using the same Game Capture source, cropped to a HUD region and placed on top
-inside the game area with 24 px margins. In OBS the two items have the same
-name because they share a source; the later (top) item in the scene list is
-the cropped callout.
+**CS2 (Vertical)** and **Fortnite (Vertical)** contain extra scene items
+using the same Game Capture source, cropped to HUD regions and placed on top
+inside the game area. The callouts are docked flush to the corner of the game
+area with no margin, and each crop matches its container's aspect ratio so the
+HUD fills the box without letterboxing. In OBS these items all have the same
+name because they share a source; the later (top) items in the scene list are
+the cropped callouts.
 
-- **CS2 (Vertical) — kill feed:** crops the source to x `1380..1920`,
-  y `0..300` (540x300, the top-right of the 1080p game) and displays it at
-  450x250 in the top-right corner of the game area, at `(606, 609)`. This
-  keeps the kill feed visible even though the vertical crop cuts off the right
-  side of the game.
-- **Fortnite (Vertical) — inventory:** crops the source to x `1320..1920`,
-  y `900..1080` (600x180, the bottom-right of the 1080p game) and displays it
-  at 480x144 in the bottom-left corner of the game area, at `(24, 1752)`.
-  This keeps the inventory/HUD visible even though the vertical crop cuts off
-  the right side of the game.
+- **CS2 (Vertical) — kill feed:** crops the source to x `1357..1910`,
+  y `72..191` (553x119, the top-right kill feed of the 1080p game, ending at
+  CS2's 10 px HUD padding) and displays it at 395x85, flush in the top-right
+  corner of the game area at `(685, 585)` — touching the right edge and the
+  line where the game meets the camera. The crop and container share the exact
+  same 79:17 aspect ratio, so the zoomed-out kill feed fills the box without
+  gaps. This keeps the kill feed visible even though the vertical crop cuts
+  off the right side of the game.
+- **Fortnite (Vertical) — minimap:** crops the source to x `1660..1920`,
+  y `0..260` (260x260, top-right of the 1080p game) and displays it 1:1 at
+  260x260, flush in the top-right corner of the game area at `(820, 585)`.
+- **Fortnite (Vertical) — health/shield:** crops the source to x `22..340`,
+  y `928..1030` (318x102, centered on the bottom-left bars) and displays it
+  at 265x85 (5/6 scale), flush in the bottom-left corner at `(0, 1835)`.
+- **Fortnite (Vertical) — weapons:** crops the source to x `1488..1920`,
+  y `943..1045` (432x102, the bottom-right hotbar and labels) and displays it
+  at 360x85 (5/6 scale), flush in the bottom-right corner at `(720, 1835)`.
+- **Fortnite (Vertical) — materials:** crops the source to x `1717..1917`,
+  y `801..881` (200x80, the materials row above the hotbar) and displays it
+  at 175x70 (7/8 scale), right-aligned directly above the weapons box at
+  `(905, 1765)`.
 - **Minecraft (Vertical)** has no extra callout.
 
 The callout crops assume a 1920x1080 game capture and default HUD layout. If
-the resolution or HUD changes, adjust the crop and position of the second
-Game Capture item in OBS.
+the resolution, HUD, or container size changes, adjust the crop to the same
+aspect ratio and reposition the second Game Capture item in OBS.
 
 The vertical canvas is seeded with **YouTube** and **TikTok** destinations.
 Enter the stream keys in the vertical canvas settings; the YouTube URL is
