@@ -84,7 +84,9 @@ Both hosts use the same Niri desktop:
 - **Notifications:** mako. **Lock:** swaylock-effects, using the current
   skwd-wall wallpaper blurred with `effect-blur` (`Super+Alt+L`). **Idle:**
   swayidle locks after 1 hour and turns the displays off after 1 hour 15
-  minutes.
+  minutes. **Power saver** (battery menu) additionally enables Wi-Fi power
+  save and shortens idle timeouts to 5 minutes for locking, 10 minutes for
+  display off, and 20 minutes for suspend.
 - **Wallpaper:** skwd-wall (`Mod+Shift+W`). Its built-in picker has a Wallhaven
   browser, and `skwd-walld` restores the last wallpaper at login. Waypaper and
   swaybg are still installed as a fallback but are no longer started.
