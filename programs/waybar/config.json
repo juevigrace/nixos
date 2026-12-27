@@ -99,9 +99,12 @@
   },
   "network": {
     "interval": 3,
+    "format": "󰤭  offline",
     "format-wifi": "󰤨  {essid}",
     "format-ethernet": "󰈀  wired",
     "format-disconnected": "󰤭  offline",
+    "format-disabled": "󰤭  off",
+    "format-linked": "󰤭  no IP",
     "tooltip-format": "{ifname} · {ipaddr}/{cidr}",
     "on-click": "$HOME/.config/waybar/scripts/wifi-menu",
     "on-click-right": "nm-connection-editor"
