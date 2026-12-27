@@ -24,4 +24,8 @@
     source = helpers.liveConfig "programs/waybar/battery-menu.xml";
     onChange = "${pkgs.procps}/bin/pkill -u $USER -USR2 waybar || true";
   };
+  xdg.configFile."waybar/scripts" = {
+    source = helpers.liveConfig "programs/waybar/scripts";
+    force = true;
+  };
 }

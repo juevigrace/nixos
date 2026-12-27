@@ -74,7 +74,6 @@
     ../../programs/btop
     ../../programs/fastfetch.nix
     ../../programs/cursor
-    ../../programs/blueman-applet.nix
     ../../programs/network-manager-applet.nix
 
     # User services

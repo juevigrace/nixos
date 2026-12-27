@@ -69,9 +69,25 @@ window#waybar {
 #battery,
 #pulseaudio,
 #network,
-#tray {
+#bluetooth,
+#tray,
+#custom-expand-icon {
   padding: 0 8px;
   color: @on_surface;
+}
+
+#bluetooth.off,
+#bluetooth.disabled {
+  color: @outline;
+}
+
+#bluetooth.connected {
+  color: @primary;
+}
+
+#custom-expand-icon {
+  padding: 0 6px 0 9px;
+  color: @on_surface_variant;
 }
 
 #custom-power:hover,
@@ -79,9 +95,17 @@ window#waybar {
 #memory:hover,
 #temperature:hover,
 #pulseaudio:hover,
-#network:hover {
+#network:hover,
+#bluetooth:hover,
+#custom-expand-icon:hover {
   color: @primary;
   background-color: alpha(@primary, 0.08);
+}
+
+#custom-idle-indicator,
+#custom-notification-silencing-indicator {
+  padding: 0 4px;
+  color: @tertiary;
 }
 
 #battery {

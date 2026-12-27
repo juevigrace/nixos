@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+if makoctl mode | grep -qx 'do-not-disturb'; then
+  printf '{"text": "󰂛", "tooltip": "Notifications silenced", "class": "active"}\n'
+else
+  printf '{"text": ""}\n'
+fi

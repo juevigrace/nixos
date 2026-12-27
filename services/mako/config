@@ -10,3 +10,6 @@ border-size=1
 font=JetBrainsMono Nerd Font 10
 icons=1
 markup=1
+
+[mode=do-not-disturb]
+invisible=1

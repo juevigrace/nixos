@@ -4,8 +4,8 @@
   "height": 30,
   "spacing": 4,
   "modules-left": ["custom/power", "niri/workspaces", "niri/window"],
-  "modules-center": ["clock"],
-  "modules-right": ["cpu", "memory", "temperature", "pulseaudio", "network", "tray", "battery"],
+  "modules-center": ["clock", "custom/idle-indicator", "custom/notification-silencing-indicator"],
+  "modules-right": ["group/tray-expander", "cpu", "memory", "temperature", "pulseaudio", "bluetooth", "network", "battery"],
   "niri/workspaces": {
     "format": "{icon}",
     "format-icons": {
@@ -29,6 +29,9 @@
       "lock": "swaylock-themed -f",
       "suspend": "systemctl suspend",
       "logout": "niri msg action quit --skip-confirmation",
+      "performance": "powerprofilesctl set performance",
+      "balanced": "powerprofilesctl set balanced",
+      "power-saver": "powerprofilesctl set power-saver",
       "reboot": "systemctl reboot",
       "shutdown": "systemctl poweroff"
     }
@@ -100,7 +103,45 @@
     "format-ethernet": "󰈀  wired",
     "format-disconnected": "󰤭  offline",
     "tooltip-format": "{ifname} · {ipaddr}/{cidr}",
-    "on-click": "nm-connection-editor"
+    "on-click": "$HOME/.config/waybar/scripts/wifi-menu",
+    "on-click-right": "nm-connection-editor"
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱",
+    "format-no-controller": "",
+    "tooltip-format": "Devices connected: {num_connections}",
+    "on-click": "blueman-manager"
+  },
+  "group/tray-expander": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 250,
+      "children-class": "tray-group-item"
+    },
+    "modules": ["custom/expand-icon", "tray"]
+  },
+  "custom/expand-icon": {
+    "format": "",
+    "tooltip": false,
+    "on-scroll-up": "",
+    "on-scroll-down": "",
+    "on-scroll-left": "",
+    "on-scroll-right": ""
+  },
+  "custom/idle-indicator": {
+    "exec": "$HOME/.config/waybar/scripts/idle-indicator",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "$HOME/.config/waybar/scripts/toggle-idle"
+  },
+  "custom/notification-silencing-indicator": {
+    "exec": "$HOME/.config/waybar/scripts/notification-indicator",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "makoctl mode -t do-not-disturb"
   },
   "tray": {
     "spacing": 8,

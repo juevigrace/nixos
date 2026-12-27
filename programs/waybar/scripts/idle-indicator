@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+if systemctl --user is-active --quiet swayidle.service; then
+  printf '{"text": ""}\n'
+else
+  printf '{"text": "󱫖", "tooltip": "Idle lock disabled", "class": "active"}\n'
+fi
