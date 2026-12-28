@@ -100,7 +100,8 @@
   "network": {
     "interval": 3,
     "format": "󰤭  offline",
-    "format-wifi": "󰤨  {essid}",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "format-ethernet": "󰈀  wired",
     "format-disconnected": "󰤭  offline",
     "format-disabled": "󰤭  off",
