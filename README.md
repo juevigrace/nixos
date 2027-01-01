@@ -95,9 +95,12 @@ Both hosts use the same Niri desktop:
   front microphone port. Clicking the volume module in Waybar opens
   `pwvucontrol`.
 - **Network:** NetworkManager is enabled in
-  `services/networkmanager/default.nix`. The Waybar network module
-  opens `nm-connection-editor`; `nm-applet` and `blueman-applet` are also
-  running.
+  `services/networkmanager/default.nix`. The Waybar network module shows the
+  Wi-Fi signal strength icon and opens a Fuzzel menu for connecting,
+  disconnecting, toggling Wi-Fi, connection info, and editing connections;
+  right-clicking opens `nm-connection-editor`. `nm-applet` is not started
+  because its tray icon would duplicate the Waybar module; `blueman-applet`
+  is running.
 - **X11 apps:** `xwayland-satellite`, not `programs.xwayland`.
 - **Fonts:** Noto (including CJK and emoji), DejaVu, Liberation, Unifont,
   Cantarell, Inter, Roboto, Font Awesome, Material Icons, and Nerd Fonts.

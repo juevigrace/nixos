@@ -1,7 +1,7 @@
 @import url("colors.css");
 
 * {
-  font-family: "JetBrainsMono Nerd Font";
+  font-family: "JetBrainsMono Nerd Font Propo";
   font-size: 12px;
   min-height: 0;
 }
@@ -16,13 +16,28 @@ window#waybar {
   padding: 0 4px;
 }
 
-#workspaces button {
-  padding: 0 7px;
+#workspaces button,
+#custom-power,
+#cpu,
+#memory,
+#temperature,
+#battery,
+#pulseaudio,
+#network,
+#bluetooth,
+#custom-expand-icon,
+#custom-idle-indicator,
+#custom-notification-silencing-indicator {
+  min-width: 14px;
+  min-height: 30px;
+  padding: 0 8px;
   margin: 0;
-  min-width: 18px;
   border: none;
   border-radius: 0;
   background: transparent;
+}
+
+#workspaces button {
   color: @outline;
 }
 
@@ -52,7 +67,6 @@ window#waybar {
 }
 
 #custom-power {
-  padding: 0 9px;
   color: @primary;
   font-size: 15px;
 }
@@ -70,9 +84,7 @@ window#waybar {
 #pulseaudio,
 #network,
 #bluetooth,
-#tray,
-#custom-expand-icon {
-  padding: 0 8px;
+#tray {
   color: @on_surface;
 }
 
@@ -86,7 +98,6 @@ window#waybar {
 }
 
 #custom-expand-icon {
-  padding: 0 6px 0 9px;
   color: @on_surface_variant;
 }
 
@@ -104,12 +115,7 @@ window#waybar {
 
 #custom-idle-indicator,
 #custom-notification-silencing-indicator {
-  padding: 0 4px;
   color: @tertiary;
-}
-
-#battery {
-  padding-right: 10px;
 }
 
 #battery.charging,
@@ -133,7 +139,7 @@ window#waybar {
 }
 
 #tray {
-  padding-right: 10px;
+  padding: 0 8px;
 }
 
 #tray > .passive {

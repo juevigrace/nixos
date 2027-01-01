@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -u
 
-# Show nearby Wi-Fi networks in Fuzzel and connect to the selected one.
-# Right-clicking the Waybar Wi-Fi module still opens nm-connection-editor
-# for advanced NetworkManager settings.
+# NetworkManager menu for the Waybar network module. The top-level menu
+# mirrors nm-applet (available networks, disconnect, Wi-Fi toggle, connection
+# info, edit connections) and uses Fuzzel for picking entries.
 
 notify_error() {
   if command -v notify-send >/dev/null 2>&1; then
@@ -11,79 +11,158 @@ notify_error() {
   fi
 }
 
-declare -A security_for
+wifi_device() {
+  nmcli -t -f DEVICE,TYPE device 2>/dev/null |
+    awk -F: '$2 == "wifi" { print $1; exit }'
+}
 
-menu_lines=()
-while IFS=$'\t' read -r display ssid security; do
-  [ -n "$ssid" ] || continue
-  menu_lines+=("$display"$'\t'"$ssid")
-  security_for["$ssid"]="$security"
-done < <(
-  nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan yes 2>/dev/null |
-    awk -F: '
-      $2 == "" || $2 == "--" { next }
-      {
-        ssid = $2
-        inuse = $1
-        signal = $3 + 0
-        security = $4
+active_ssid() {
+  nmcli -t -f IN-USE,SSID device wifi list 2>/dev/null |
+    awk -F: '$1 == "*" && $2 != "" && $2 != "--" { print $2; exit }'
+}
 
-        if (!(ssid in best) || signal > best[ssid] || inuse == "*") {
-          if (!(ssid in best)) order[++count] = ssid
-          best[ssid] = signal
-          sec[ssid] = security
-          if (inuse == "*") {
-            mark[ssid] = "*"
-          } else if (!(ssid in mark)) {
-            mark[ssid] = " "
+wifi_radio_enabled() {
+  [ "$(nmcli radio wifi 2>/dev/null)" = "enabled" ]
+}
+
+connect_to_network() {
+  local ssid="$1"
+  local security="$2"
+  local output=""
+
+  if output="$(nmcli --wait 25 device wifi connect "$ssid" 2>&1)"; then
+    return 0
+  fi
+
+  # Secured network without a saved password: ask for it and retry.
+  if [ -n "$security" ] && [ "$security" != "--" ]; then
+    local password=""
+    for _ in 1 2; do
+      password="$(
+        fuzzel --dmenu --prompt-only="Password for $ssid > " --password='*' \
+          --no-run-if-empty --width=40
+      )" || return 0
+      [ -n "$password" ] || return 0
+
+      if output="$(nmcli --wait 25 device wifi connect "$ssid" password "$password" 2>&1)"; then
+        return 0
+      fi
+    done
+  fi
+
+  notify_error "Could not connect to $ssid" "$output"
+  return 1
+}
+
+show_available_networks() {
+  local -A security_for=()
+  local menu_lines=()
+  local line display ssid security
+
+  while IFS=$'\t' read -r display ssid security; do
+    [ -n "$ssid" ] || continue
+    menu_lines+=("$display"$'\t'"$ssid")
+    security_for["$ssid"]="$security"
+  done < <(
+    nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan yes 2>/dev/null |
+      awk -F: '
+        $2 == "" || $2 == "--" { next }
+        {
+          ssid = $2
+          inuse = $1
+          signal = $3 + 0
+          security = $4
+
+          if (!(ssid in best) || signal > best[ssid] || inuse == "*") {
+            if (!(ssid in best)) order[++count] = ssid
+            best[ssid] = signal
+            sec[ssid] = security
+            if (inuse == "*") {
+              mark[ssid] = "*"
+            } else if (!(ssid in mark)) {
+              mark[ssid] = " "
+            }
           }
         }
-      }
-      END {
-        for (i = 1; i <= count; i++) {
-          ssid = order[i]
-          display = sprintf("%s %3d%%  %s", mark[ssid], best[ssid], ssid)
-          if (sec[ssid] != "") display = display " (" sec[ssid] ")"
-          printf "%s\t%s\t%s\n", display, ssid, sec[ssid]
+        END {
+          for (i = 1; i <= count; i++) {
+            ssid = order[i]
+            display = sprintf("%s %3d%%  %s", mark[ssid], best[ssid], ssid)
+            if (sec[ssid] != "") display = display " (" sec[ssid] ")"
+            printf "%s\t%s\t%s\n", display, ssid, sec[ssid]
+          }
         }
-      }
-    '
-)
+      '
+  )
 
-if [ "${#menu_lines[@]}" -eq 0 ]; then
-  notify_error "Wi-Fi" "No Wi-Fi networks found."
-  exit 1
+  if [ "${#menu_lines[@]}" -eq 0 ]; then
+    notify_error "Wi-Fi" "No Wi-Fi networks found."
+    return 1
+  fi
+
+  ssid="$(
+    printf '%s\n' "${menu_lines[@]}" |
+      fuzzel --dmenu --with-nth=1 --accept-nth=2 --no-run-if-empty \
+        --lines=12 --width=48 --prompt="Available networks > "
+  )" || return 0
+
+  [ -n "$ssid" ] || return 0
+  [ "$ssid" = "$(active_ssid)" ] && return 0
+
+  connect_to_network "$ssid" "${security_for[$ssid]:-}"
+}
+
+show_connection_info() {
+  local dev
+  dev="$(wifi_device)"
+  [ -n "$dev" ] || return 0
+
+  if command -v ghostty >/dev/null 2>&1; then
+    ghostty -e sh -c 'nmcli device show "$1"; printf "\nPress Enter to close... "; read -r _' sh "$dev" &
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "Wi-Fi" "Connection Information" "$(nmcli device show "$dev")"
+  fi
+}
+
+dev="$(wifi_device)"
+active="$(active_ssid)"
+
+entries=()
+if wifi_radio_enabled; then
+  entries+=("Available networks"$'\t'"available")
+  if [ -n "$active" ]; then
+    entries+=("Disconnect from $active"$'\t'"disconnect")
+  fi
+  entries+=("Turn Wi-Fi off"$'\t'"off")
+else
+  entries+=("Turn Wi-Fi on"$'\t'"on")
 fi
+entries+=("Connection Information…"$'\t'"info")
+entries+=("Edit Connections…"$'\t'"edit")
 
-ssid="$(
-  printf '%s\n' "${menu_lines[@]}" |
+action="$(
+  printf '%s\n' "${entries[@]}" |
     fuzzel --dmenu --with-nth=1 --accept-nth=2 --no-run-if-empty \
-      --lines=12 --width=48 --prompt="Wi-Fi > "
+      --lines=8 --width=36 --prompt="Wi-Fi > "
 )" || exit 0
 
-[ -n "$ssid" ] || exit 0
-
-security="${security_for[$ssid]:-}"
-output=""
-
-if output="$(nmcli --wait 25 device wifi connect "$ssid" 2>&1)"; then
-  exit 0
-fi
-
-# Secured network without a saved password: ask for it and retry.
-if [ -n "$security" ] && [ "$security" != "--" ]; then
-  for _ in 1 2; do
-    password="$(
-      fuzzel --dmenu --prompt-only="Password for $ssid > " --password='*' \
-        --no-run-if-empty --width=40
-    )" || exit 0
-    [ -n "$password" ] || exit 0
-
-    if output="$(nmcli --wait 25 device wifi connect "$ssid" password "$password" 2>&1)"; then
-      exit 0
-    fi
-  done
-fi
-
-notify_error "Could not connect to $ssid" "$output"
-exit 1
+case "$action" in
+available)
+  show_available_networks
+  ;;
+disconnect)
+  [ -n "$dev" ] && nmcli device disconnect "$dev" 2>/dev/null
+  ;;
+off)
+  nmcli radio wifi off 2>/dev/null
+  ;;
+on)
+  nmcli radio wifi on 2>/dev/null
+  ;;
+info)
+  show_connection_info
+  ;;
+edit)
+  nm-connection-editor >/dev/null 2>&1 &
+  ;;
+esac
