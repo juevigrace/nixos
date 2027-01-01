@@ -1,7 +1,11 @@
-{ config, ... }: {
+{ config, pkgs, ... }: {
   programs.ghostty = {
     enable = true;
     enableZshIntegration = true;
+
+    # Unstable gives us Ghostty 1.4.0, which the overlay patches to only allow
+    # inline (t=d) image data for the kitty graphics protocol.
+    package = pkgs.unstable.ghostty;
 
     settings = {
       # Matugen writes this file; the repo contains the Catppuccin fallback.

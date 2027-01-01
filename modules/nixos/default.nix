@@ -72,6 +72,15 @@
       unstable = import inputs.nixpkgs-unstable {
         system = final.stdenv.hostPlatform.system;
         config = final.config;
+
+        # Local overrides/hardening patches for unstable packages (Ghostty's
+        # kitty graphics file mediums, TablePlus source fetch, turbo build
+        # fix for Rust 1.100).
+        overlays = [
+          (import ./overlays/ghostty.nix)
+          (import ./overlays/tableplus.nix)
+          (import ./overlays/turbo.nix)
+        ];
       };
     })
   ];
