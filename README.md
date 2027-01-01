@@ -202,11 +202,11 @@ regresses, select the older generation at boot or roll back with
   during it to stop the countdown and choose an older generation.
 - NetworkManager uses a 3-second IPv6 router-advertisement timeout so
   networks without IPv6 do not hold up `network-online.target`.
-- On `laila`, `nscd`/`nsncd` is disabled (no enabled service uses systemd
-  `DynamicUser`, and the hostname is already in `/etc/hosts`) to avoid
-  boot-time 5-second NSS stalls. The NVIDIA stack is loaded by
-  `nvidia-uvm.service` after basic boot instead of blocking
-  `systemd-modules-load`.
+- `nscd`/`nsncd` is disabled on both hosts (no enabled service uses systemd
+  `DynamicUser`, and each hostname is already in `/etc/hosts`) to avoid
+  boot-time 5-second NSS stalls. `nvidia-uvm.service` loads the CUDA UVM
+  module after udev instead of blocking `systemd-modules-load`; the display
+  NVIDIA modules still load early.
 
 ### Wallpaper and system colours
 

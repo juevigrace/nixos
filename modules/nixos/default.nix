@@ -17,6 +17,7 @@
     ./firmware.nix
     ./maintenance.nix
     ./nix-ld.nix
+    ./nss.nix
     ./desktop/fonts/fonts.nix
   ];
 

@@ -21,6 +21,28 @@ in {
 
   environment.systemPackages = [(lib.hiPrio nvidiaSmi)];
 
+  # hardware.nvidia.open adds nvidia_uvm to boot.kernelModules, which makes
+  # systemd-modules-load wait for the whole NVIDIA stack (~4s) during sysinit
+  # before networking, greetd, and the rest of early userspace can start.
+  # Only nvidia_uvm (CUDA unified memory) is deferred; display modules still
+  # load early. Load it asynchronously after udev instead.
+  environment.etc."modules-load.d/nixos.conf".source = lib.mkForce (
+    pkgs.writeText "nixos.conf" ''
+      ${lib.concatStringsSep "\n" (builtins.filter (m: m != "nvidia_uvm") config.boot.kernelModules)}
+    ''
+  );
+
+  systemd.services.nvidia-uvm = {
+    description = "Load the NVIDIA UVM kernel module";
+    after = ["systemd-udevd.service"];
+    wantedBy = ["multi-user.target"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.kmod}/bin/modprobe nvidia_uvm";
+    };
+  };
+
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = true;
