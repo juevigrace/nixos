@@ -18,6 +18,10 @@
     secureBoot.enable = lib.mkDefault true;
   };
 
+  # Keep a short window to interrupt the menu (for an older generation)
+  # without waiting through the five-second default on every boot.
+  boot.loader.timeout = 1;
+
   boot.loader.efi.canTouchEfiVariables = true;
 
   # zram instead of a disk swap partition.
@@ -36,7 +40,7 @@
   # verbose for diagnosing the intermittent poweroff hang; it can be lowered
   # again once the cause is known.
   systemd.settings.Manager.LogLevel = "info";
-  systemd.settings.Manager.LogTarget = "journal+console";
+  systemd.settings.Manager.LogTarget = "journal-or-kmsg";
   boot.consoleLogLevel = 6;
 
   # Allow Alt+SysRq+B (and friends) to recover if the final poweroff hangs.

@@ -27,7 +27,10 @@ in {
   systemd.services.power-profile-wifi = {
     description = "Apply power-saver Wi-Fi power save setting";
     after = ["power-profiles-daemon.service"];
-    wantedBy = ["multi-user.target"];
+    # PPD is itself ordered after multi-user.target. Pulling this service in
+    # from multi-user.target while ordering it after PPD creates an ordering
+    # cycle, so start it alongside PPD at graphical.target instead.
+    wantedBy = ["graphical.target"];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = lib.getExe wifiPowersave;

@@ -196,6 +196,18 @@ The previous NixOS generation remains available from Limine. If a new kernel
 regresses, select the older generation at boot or roll back with
 `sudo nixos-rebuild --rollback switch`.
 
+### Boot
+
+- The Limine menu timeout is 1 second (`boot.loader.timeout`); press a key
+  during it to stop the countdown and choose an older generation.
+- NetworkManager uses a 3-second IPv6 router-advertisement timeout so
+  networks without IPv6 do not hold up `network-online.target`.
+- On `laila`, `nscd`/`nsncd` is disabled (no enabled service uses systemd
+  `DynamicUser`, and the hostname is already in `/etc/hosts`) to avoid
+  boot-time 5-second NSS stalls. The NVIDIA stack is loaded by
+  `nvidia-uvm.service` after basic boot instead of blocking
+  `systemd-modules-load`.
+
 ### Wallpaper and system colours
 
 Wallpaper selection is handled by skwd-wall. It has a built-in Wallhaven
