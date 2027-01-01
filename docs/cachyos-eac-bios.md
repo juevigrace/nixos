@@ -185,11 +185,6 @@ also available directly if you need a specific device or `--json`.
   that chain.
 - **Fortnite rendering:** use **DirectX 12**, not Performance mode. Performance
   mode has caused GPU hangs on some NVIDIA systems.
-- **Fortnite XeSS crash:** on laila, `libxess.dll` crashes during D3D12 startup
-  even with XeSS disabled in-game. The Epic launcher sets
-  `WINEDLLOVERRIDES=libxess=d` so Wine refuses to load it and the game falls
-  back to DLSS/TAA. Do not delete game files to work around this; the override
-  survives Fortnite updates.
 - **CA rotation:** if the CachyOS EAC CA changes, it must be enrolled again on
   both hosts. Re-run the key enrollment after updating the flake.
 - **Recovery:** keep a NixOS installer USB and your Secure Boot key backup. If
