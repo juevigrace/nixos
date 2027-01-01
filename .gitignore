@@ -3,5 +3,14 @@
 zen-backup-*
 backup-*.json
 
+# Modrinth App live state stays outside the repo. Only .mrpack exports under
+# programs/modrinth/packs/ are tracked.
+app.db
+app.db-*
+*.mrpack
+/programs/modrinth/packs/*
+!/programs/modrinth/packs/*.mrpack
+!/programs/modrinth/packs/.gitkeep
+
 # nixos-rebuild build output
 /result

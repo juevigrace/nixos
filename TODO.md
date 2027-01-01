@@ -65,10 +65,10 @@ YouTube, and TikTok.
 
 ## Modrinth instances
 
-- [ ] Move `programs/modrinth.nix` to `programs/modrinth/default.nix` and
+- [x] Move `programs/modrinth.nix` to `programs/modrinth/default.nix` and
       document the modpack workflow: export instances from Modrinth App as
       `.mrpack` files under `programs/modrinth/packs/`, commit them, and import
       them on the other machine.
-- [ ] Keep Modrinth App's live state out of the repo (`~/.local/share/ModrinthApp`,
+- [x] Keep Modrinth App's live state out of the repo (`~/.local/share/ModrinthApp`,
       `app.db`, caches, and sessions). Optionally add a small helper script to
       copy new exports into `packs/` and open them with `ModrinthApp`.

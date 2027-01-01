@@ -44,7 +44,7 @@
     ../../programs/epic-games-launcher.nix
     ../../programs/heroic.nix
     ../../programs/mangohud.nix
-    ../../programs/modrinth.nix
+    ../../programs/modrinth
     ../../programs/pokebonk.nix
     ../../programs/wine.nix
 
