@@ -17,6 +17,11 @@
     # used by the RTX 3050 EAC report and is not needed on Tear.
     VKD3D_CONFIG = "single_queue";
     DXVK_CONFIG = "dxvk.enableNvRawAccessChains=False";
+
+    # Fortnite's XeSS plugin segfaults while initializing libxess.dll on
+    # D3D12 even when XeSS is disabled in-game. Refuse to load the DLL so
+    # the plugin reports XeSS as unsupported and the game uses DLSS/TAA.
+    WINEDLLOVERRIDES = "libxess=d";
   };
 
   package = epic.override {
