@@ -62,13 +62,3 @@ YouTube, and TikTok.
 - [ ] Consider a small shared config/credential helper only if duplication
       becomes painful; do not couple the projects just for this.
 - [ ] Consider additional platforms or events beyond the initial four.
-
-## Modrinth instances
-
-- [x] Move `programs/modrinth.nix` to `programs/modrinth/default.nix` and
-      document the modpack workflow: export instances from Modrinth App as
-      `.mrpack` files under `programs/modrinth/packs/`, commit them, and import
-      them on the other machine.
-- [x] Keep Modrinth App's live state out of the repo (`~/.local/share/ModrinthApp`,
-      `app.db`, caches, and sessions). Optionally add a small helper script to
-      copy new exports into `packs/` and open them with `ModrinthApp`.
