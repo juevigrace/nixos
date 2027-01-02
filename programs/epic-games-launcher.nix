@@ -6,12 +6,17 @@
 
   # Put the launcher, Proton and the game on the NVIDIA GPU on the hybrid
   # laptop. Laila is the hybrid Intel + NVIDIA laptop; Tear is a discrete
-  # NVIDIA desktop and doesn't need any of these overrides.
+  # NVIDIA desktop and doesn't need any of these compatibility overrides.
   nvidiaEnv = lib.optionalAttrs (osConfig.networking.hostName == "laila") {
     __NV_PRIME_RENDER_OFFLOAD = "1";
     __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     __VK_LAYER_NV_optimus = "NVIDIA_only";
+
+    # Reduce VKD3D/DXVK pressure on the 4 GB RTX 2050. This combination is
+    # used by the RTX 3050 EAC report and is not needed on Tear.
+    VKD3D_CONFIG = "single_queue";
+    DXVK_CONFIG = "dxvk.enableNvRawAccessChains=False";
   };
 
   package = epic.override {
